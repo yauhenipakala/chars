@@ -31,6 +31,8 @@
   --cat-format-fg: #b45309;
   --cat-control-bg: #ede9fe;
   --cat-control-fg: #6d28d9;
+  --cat-mark-bg: #fce7f3;
+  --cat-mark-fg: #be185d;
   --cat-other-bg: #fee2e2;
   --cat-other-fg: #b91c1c;
 }
@@ -60,6 +62,8 @@
     --cat-format-fg: #fde68a;
     --cat-control-bg: #4c1d95;
     --cat-control-fg: #ddd6fe;
+    --cat-mark-bg: #6b1e4e;
+    --cat-mark-fg: #fbcfe8;
     --cat-other-bg: #7f1d1d;
     --cat-other-fg: #fecaca;
   }
@@ -164,6 +168,7 @@ textarea:focus {
 .swatch.linebreak { background-color: var(--cat-linebreak-bg); }
 .swatch.format { background-color: var(--cat-format-bg); }
 .swatch.control { background-color: var(--cat-control-bg); }
+.swatch.mark { background-color: var(--cat-mark-bg); }
 .swatch.other { background-color: var(--cat-other-bg); }
 
 /* Output */
@@ -222,6 +227,15 @@ textarea:focus {
 .char.control .glyph {
   color: var(--cat-control-fg);
   background-color: var(--cat-control-bg);
+}
+
+.char.mark .glyph {
+  color: var(--cat-mark-fg);
+  background-color: var(--cat-mark-bg);
+  /* Keep tall stacked diacritics from bleeding into neighbouring lines. */
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
 }
 
 .char.other .glyph {

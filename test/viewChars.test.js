@@ -9,6 +9,8 @@ const EMOJI = String.fromCodePoint(0x1f600); // astral, encodes as a surrogate p
 const ARROW = String.fromCodePoint(0x27f6);
 const MIDDLE_DOT = String.fromCodePoint(0x00b7);
 const ESC = String.fromCodePoint(0x1b); // C0 control
+const COMBINING_ACUTE = String.fromCodePoint(0x0301); // non-spacing mark
+const DOTTED_CIRCLE = String.fromCodePoint(0x25cc);
 
 const countBreaks = (tokens) => tokens.filter((t) => t.type === 'break').length;
 const kinds = (tokens) => tokens.filter((t) => t.type === 'char').map((t) => t.info.kind);
@@ -59,6 +61,14 @@ describe('charInfo classification', () => {
     expect(charInfo(ESC)).toMatchObject({ kind: 'hex', label: '0x1B', category: 'control' });
   });
 
+  it('flags combining marks and renders them on a dotted circle', () => {
+    const info = charInfo(COMBINING_ACUTE);
+    expect(info.kind).toBe('mark');
+    expect(info.category).toBe('mark');
+    expect(info.label).toBe(DOTTED_CIRCLE + COMBINING_ACUTE);
+    expect(info.tooltip.category).toBe('Combining mark');
+  });
+
   it('resolves Unicode names for known characters', () => {
     expect(charInfo(ZWSP).name).toBe('ZERO WIDTH SPACE');
     expect(charInfo(NBSP).name).toBe('NO-BREAK SPACE');
@@ -92,6 +102,14 @@ describe('analyze counts', () => {
     const { charCount, byteCount } = analyze(EMOJI);
     expect(charCount).toBe(1);
     expect(byteCount).toBe(4);
+  });
+
+  it('splits stacked combining marks out and counts them as hidden', () => {
+    // A base letter with three stacked combining marks (Zalgo-style).
+    const zalgo = 'a' + COMBINING_ACUTE + String.fromCodePoint(0x0323, 0x0342);
+    const { charCount, hiddenCount } = analyze(zalgo);
+    expect(charCount).toBe(4); // base + 3 marks, each its own code point
+    expect(hiddenCount).toBe(3); // the marks are flagged, the base letter is not
   });
 });
 

@@ -13,6 +13,12 @@ const SPACE_SEPARATOR = /^\p{Zs}$/u; // includes NBSP, thin space, etc.
 const LINE_SEPARATOR = /^[\p{Zl}\p{Zp}]$/u; // U+2028 / U+2029
 const FORMAT = /^\p{Cf}$/u; // zero-width, BOM, bidi marks, ...
 const CONTROL = /^\p{Cc}$/u; // C0 / C1 control codes
+// Non-spacing (Mn) and enclosing (Me) marks stack on a base glyph with zero
+// advance width -- the building blocks of "Zalgo" text. Spacing marks (Mc),
+// which take their own width, are left as printable.
+const COMBINING_MARK = /^[\p{Mn}\p{Me}]$/u;
+
+const DOTTED_CIRCLE = String.fromCodePoint(0x25cc); // base to render lone marks on
 
 const CR = '\r';
 const LF = '\n';
@@ -103,6 +109,7 @@ const NAMES = {
 const CATEGORY_LABEL = {
   linebreak: 'Line break',
   whitespace: 'Whitespace',
+  mark: 'Combining mark',
   format: 'Format',
   control: 'Control',
   printable: 'Printable',
@@ -112,6 +119,7 @@ const CATEGORY_LABEL = {
 const FALLBACK_NAME = {
   linebreak: 'Line separator',
   whitespace: 'Whitespace character',
+  mark: 'Combining mark',
   format: 'Format character',
   control: 'Control character',
   other: 'Unassigned or special character',
@@ -150,6 +158,8 @@ export function codePointLabel(cp) {
 export function categoryOf(char, cp) {
   if (cp === 0x0d || cp === 0x0a || LINE_SEPARATOR.test(char)) return 'linebreak';
   if (cp === 0x09 || SPACE_SEPARATOR.test(char)) return 'whitespace';
+  // Marks are a subset of the printable set, so this must be checked first.
+  if (COMBINING_MARK.test(char)) return 'mark';
   if (PRINTABLE.test(char)) return 'printable';
   if (FORMAT.test(char)) return 'format';
   if (CONTROL.test(char)) return 'control';
@@ -160,7 +170,7 @@ export function categoryOf(char, cp) {
  * Classify a single character (which may be a surrogate pair / astral code point).
  * @param {string} char - exactly one Unicode code point
  * @returns {{
- *   kind: 'cr'|'lf'|'tab'|'space'|'printable'|'hex',
+ *   kind: 'cr'|'lf'|'tab'|'space'|'mark'|'printable'|'hex',
  *   label: string,
  *   category: ReturnType<typeof categoryOf>,
  *   codePoint: number,
@@ -187,6 +197,10 @@ export function charInfo(char) {
   } else if (char === SPACE) {
     kind = 'space';
     label = String.fromCodePoint(0x00b7); // middle dot
+  } else if (category === 'mark') {
+    // Render the lone combining mark on a dotted circle so it is visible.
+    kind = 'mark';
+    label = DOTTED_CIRCLE + char;
   } else if (category === 'printable') {
     kind = 'printable';
     label = char;
