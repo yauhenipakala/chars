@@ -4,6 +4,14 @@
   "description": "Browser tool to reveal non-printable / invisible Unicode characters in a string",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/yauhenipakala/chars#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yauhenipakala/chars.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yauhenipakala/chars/issues"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
