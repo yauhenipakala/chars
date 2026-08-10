@@ -8,6 +8,7 @@ const BOM = String.fromCodePoint(0xfeff);
 const EMOJI = String.fromCodePoint(0x1f600); // astral, encodes as a surrogate pair
 const ARROW = String.fromCodePoint(0x27f6);
 const MIDDLE_DOT = String.fromCodePoint(0x00b7);
+const ESC = String.fromCodePoint(0x1b); // C0 control
 
 const countBreaks = (tokens) => tokens.filter((t) => t.type === 'break').length;
 const kinds = (tokens) => tokens.filter((t) => t.type === 'char').map((t) => t.info.kind);
@@ -27,31 +28,50 @@ describe('codePointHex', () => {
 });
 
 describe('charInfo classification', () => {
-  it('classifies carriage return and line feed as symbols', () => {
-    expect(charInfo('\r')).toMatchObject({ kind: 'cr', label: 'CR', cssClass: 'symbol' });
-    expect(charInfo('\n')).toMatchObject({ kind: 'lf', label: 'LF', cssClass: 'symbol' });
+  it('classifies carriage return and line feed as line breaks', () => {
+    expect(charInfo('\r')).toMatchObject({ kind: 'cr', label: 'CR', category: 'linebreak' });
+    expect(charInfo('\n')).toMatchObject({ kind: 'lf', label: 'LF', category: 'linebreak' });
   });
 
-  it('classifies tab and space with their placeholder glyphs', () => {
-    expect(charInfo('\t')).toMatchObject({ kind: 'tab', label: ARROW, cssClass: 'symbol' });
-    expect(charInfo(' ')).toMatchObject({ kind: 'space', label: MIDDLE_DOT, cssClass: 'white' });
+  it('classifies tab and space as whitespace with placeholder glyphs', () => {
+    expect(charInfo('\t')).toMatchObject({ kind: 'tab', label: ARROW, category: 'whitespace' });
+    expect(charInfo(' ')).toMatchObject({
+      kind: 'space',
+      label: MIDDLE_DOT,
+      category: 'whitespace',
+    });
   });
 
   it('shows printable characters as themselves', () => {
-    expect(charInfo('A')).toMatchObject({ kind: 'printable', label: 'A', cssClass: 'printable' });
+    expect(charInfo('A')).toMatchObject({ kind: 'printable', label: 'A', category: 'printable' });
     expect(charInfo(ELLIPSIS)).toMatchObject({ kind: 'printable', label: ELLIPSIS });
     // Emoji are Unicode symbols, so they are printable and kept as one code point.
     expect(charInfo(EMOJI)).toMatchObject({ kind: 'printable', label: EMOJI, codePoint: 0x1f600 });
   });
 
-  it('shows invisible characters as hex badges', () => {
-    expect(charInfo(NBSP)).toMatchObject({ kind: 'hex', label: '0xA0', cssClass: 'hex' });
-    expect(charInfo(ZWSP)).toMatchObject({ kind: 'hex', label: 'U+200B', cssClass: 'hex' });
-    expect(charInfo(BOM)).toMatchObject({ kind: 'hex', label: 'U+FEFF', cssClass: 'hex' });
+  it('classifies invisible characters as hex badges by category', () => {
+    // NBSP is a space separator -> whitespace.
+    expect(charInfo(NBSP)).toMatchObject({ kind: 'hex', label: '0xA0', category: 'whitespace' });
+    // Zero-width space and BOM are format characters.
+    expect(charInfo(ZWSP)).toMatchObject({ kind: 'hex', label: 'U+200B', category: 'format' });
+    expect(charInfo(BOM)).toMatchObject({ kind: 'hex', label: 'U+FEFF', category: 'format' });
+    // A bare C0 control code.
+    expect(charInfo(ESC)).toMatchObject({ kind: 'hex', label: '0x1B', category: 'control' });
   });
 
-  it('exposes decimal and escape strings for the tooltip', () => {
-    expect(charInfo(ZWSP).tooltip).toEqual({ decimal: '8203', escape: 'U+200B' });
+  it('resolves Unicode names for known characters', () => {
+    expect(charInfo(ZWSP).name).toBe('ZERO WIDTH SPACE');
+    expect(charInfo(NBSP).name).toBe('NO-BREAK SPACE');
+    expect(charInfo(ESC).name).toBe('ESCAPE');
+  });
+
+  it('exposes name, code, decimal and category for the tooltip', () => {
+    expect(charInfo(ZWSP).tooltip).toEqual({
+      name: 'ZERO WIDTH SPACE',
+      code: 'U+200B',
+      decimal: '8203',
+      category: 'Format',
+    });
   });
 });
 

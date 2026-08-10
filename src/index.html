@@ -3,18 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Reveal invisible and non-printable Unicode characters hidden in a string — non-breaking spaces, zero-width spaces, BOMs and control codes. Runs entirely in your browser."
+    />
     <title>View non-printable unicode characters</title>
   </head>
   <body>
     <main class="main">
       <h1>View non-printable unicode characters</h1>
-      <p>
-        Tool to display non-printable characters that may be hidden in
+      <p class="lede">
+        Reveal the invisible and non-printable characters that may be hidden in
         copy&amp;pasted strings. Everything runs locally in your browser.
       </p>
 
       <label class="field-label" for="input">Paste the string here:</label>
       <textarea id="input" rows="8" dir="auto"></textarea>
+
+      <div class="legend" aria-hidden="true">
+        <span class="legend-item"><span class="swatch whitespace"></span>Whitespace</span>
+        <span class="legend-item"><span class="swatch linebreak"></span>Line break</span>
+        <span class="legend-item"><span class="swatch format"></span>Format / zero-width</span>
+        <span class="legend-item"><span class="swatch control"></span>Control</span>
+        <span class="legend-item"><span class="swatch other"></span>Other</span>
+      </div>
 
       <div id="output" class="output" dir="auto"></div>
       <div id="counts" class="counts"></div>

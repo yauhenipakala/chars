@@ -25,10 +25,18 @@ describe('renderTokens', () => {
     expect(host.querySelectorAll('br')).toHaveLength(1);
   });
 
-  it('attaches a tooltip with decimal and escape to each character', () => {
+  it('attaches a tooltip with code point, decimal and category to each character', () => {
     const host = renderString('A');
     const tooltip = host.querySelector('.char > .tooltip');
+    expect(tooltip.textContent).toContain('U+0041');
     expect(tooltip.textContent).toContain('65');
-    expect(tooltip.textContent).toContain('0x41');
+    expect(tooltip.textContent).toContain('Printable');
+  });
+
+  it('shows the Unicode name for a known invisible character', () => {
+    const host = renderString(String.fromCodePoint(0x200b)); // zero-width space
+    expect(host.querySelector('.char > .tooltip > .tooltip-name').textContent).toBe(
+      'ZERO WIDTH SPACE',
+    );
   });
 });

@@ -6,16 +6,15 @@
  * otherwise be injected as raw markup) render safely and correctly.
  */
 
+const SEP = ' ' + String.fromCodePoint(0x00b7) + ' '; // " middle-dot "
+
 /**
  * @param {ReturnType<import('./viewChars.js').charInfo>} info
  * @returns {HTMLSpanElement}
  */
 function renderChar(info) {
   const anchor = document.createElement('span');
-  anchor.className = 'char';
-  if (info.cssClass) {
-    anchor.classList.add(info.cssClass);
-  }
+  anchor.className = `char ${info.category}`;
 
   const glyph = document.createElement('span');
   glyph.className = 'glyph';
@@ -24,9 +23,20 @@ function renderChar(info) {
 
   const tooltip = document.createElement('span');
   tooltip.className = 'tooltip';
-  tooltip.textContent = `${info.tooltip.decimal}  ${info.tooltip.escape}`;
-  anchor.appendChild(tooltip);
 
+  if (info.tooltip.name) {
+    const name = document.createElement('span');
+    name.className = 'tooltip-name';
+    name.textContent = info.tooltip.name;
+    tooltip.appendChild(name);
+  }
+
+  const meta = document.createElement('span');
+  meta.className = 'tooltip-meta';
+  meta.textContent = [info.tooltip.code, info.tooltip.decimal, info.tooltip.category].join(SEP);
+  tooltip.appendChild(meta);
+
+  anchor.appendChild(tooltip);
   return anchor;
 }
 

@@ -16,10 +16,17 @@ const input = document.querySelector('#input');
 const output = document.querySelector('#output');
 const counts = document.querySelector('#counts');
 
+const SEP = ' ' + String.fromCodePoint(0x00b7) + ' '; // " middle-dot "
+
 function update() {
-  const { tokens, charCount, byteCount } = analyze(input.value);
+  const { tokens, charCount, byteCount, hiddenCount } = analyze(input.value);
   output.replaceChildren(renderTokens(tokens));
-  counts.textContent = `${charCount} characters, ${byteCount} bytes`;
+  const parts = [`${charCount} characters`];
+  if (hiddenCount > 0) {
+    parts.push(`${hiddenCount} hidden`);
+  }
+  parts.push(`${byteCount} bytes`);
+  counts.textContent = parts.join(SEP);
 }
 
 // Grow the textarea to fit its content so nothing is hidden behind a scrollbar.
