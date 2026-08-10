@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>View non-printable unicode characters</title>
+  </head>
+  <body>
+    <main class="main">
+      <h1>View non-printable unicode characters</h1>
+      <p>
+        Tool to display non-printable characters that may be hidden in
+        copy&amp;pasted strings. Everything runs locally in your browser.
+      </p>
+
+      <label class="field-label" for="input">Paste the string here:</label>
+      <textarea id="input" rows="8" dir="auto"></textarea>
+
+      <div id="output" class="output" dir="auto"></div>
+      <div id="counts" class="counts"></div>
+
+      <h2>Helpful sites for details on UTF characters</h2>
+      <ul>
+        <li>
+          <a href="https://tonsky.me/blog/unicode/" target="_blank" rel="noopener">
+            The Absolute Minimum Every Software Developer Must Know About Unicode
+          </a>
+        </li>
+        <li>
+          <a href="https://www.branah.com/unicode-converter" target="_blank" rel="noopener">
+            Branah.com Unicode Converter
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://www.fileformat.info/info/unicode/char/search.htm"
+            target="_blank"
+            rel="noopener"
+          >
+            FileFormat.Info
+          </a>
+        </li>
+      </ul>
+
+      <h2>Privacy note</h2>
+      <p>
+        This page does not store or transmit anything. No cookies, no logging,
+        and the text you paste never leaves your browser.
+      </p>
+
+    </main>
+
+    <footer class="footer">
+      &copy; 2026
+      <a href="https://ypakala.com" target="_blank" rel="noopener">Yauheni Pakala</a>
+      &middot; MIT License &middot;
+      <a href="https://github.com/yauhenipakala/chars" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
