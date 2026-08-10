@@ -5,6 +5,8 @@ Unicode characters hidden in a string — non-breaking spaces, zero-width spaces
 BOMs, control characters, and the like. Useful for diagnosing text bugs where a
 copy-pasted string behaves unexpectedly.
 
+Inspired by [BurninLeo/see-non-printable-characters](https://github.com/BurninLeo/see-non-printable-characters).
+
 ## Features
 
 - **Reveals invisible characters** — walks the input one Unicode code point at a
