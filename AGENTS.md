@@ -1,0 +1,120 @@
+# AGENTS.md
+
+Working spec for this repository. It describes how the app behaves today and the rules to keep when changing it.
+
+Maintenance rule: any change to behavior, structure, build or deployment must update this file in the same change. User-facing behavior is also described in [`README.md`](README.md), so keep both aligned.
+
+## Overview
+
+A single-page, browser-only tool that reveals invisible and non-printable Unicode characters in pasted text. Live at <https://ypakala.com/chars/>.
+
+- Plain JavaScript (ES modules), HTML and CSS. No framework, no TypeScript.
+- Vite builds it and Vitest tests it. All dependencies are `devDependencies`; nothing from npm ships to the browser.
+
+## Principles
+
+- **Private:** no network requests at runtime, cookies, storage, analytics, or third-party scripts or fonts. The page and README promise this to users.
+- **Safe rendering:** user text reaches the DOM only through `textContent`. Never use `innerHTML` for it.
+- **No runtime dependencies** without a strong reason.
+
+## Commands
+
+Node version is set in [`mise.toml`](mise.toml). CI uses the same major version.
+
+```sh
+npm install
+npm run dev        # dev server
+npm test           # all tests, once
+npm run build      # production bundle in dist/
+npm run preview    # serve dist/ locally
+```
+
+Run `npm test` and `npm run build` before committing code changes. There is no linter; follow [`.editorconfig`](.editorconfig) and the surrounding style.
+
+## Structure
+
+| Path | Role |
+| --- | --- |
+| `src/index.html` | Page markup, legend, links, privacy note |
+| `src/style.css` | All styles; colors are CSS variables with light and dark values |
+| `src/js/viewChars.js` | Pure logic: classify characters, build tokens, count. No DOM access |
+| `src/js/render.js` | Turns tokens into DOM nodes |
+| `src/js/main.js` | Wires the page together: demo text, input events, counts, textarea auto-grow |
+| `test/viewChars.test.js` | Logic tests, run in Node |
+| `test/render.test.js` | DOM tests, run in jsdom through a per-file `@vitest-environment` comment |
+
+Data flow: input text → `analyze()` → tokens and counts → `renderTokens()` → `#output`. Input is debounced by 100 ms.
+
+Keep `viewChars.js` free of DOM code so that it stays testable in Node.
+
+## Behavior
+
+### Characters
+
+Text is processed by Unicode code point, not by UTF-16 unit or grapheme. An emoji stored as a surrogate pair is one character; a letter followed by a combining accent is two.
+
+`categoryOf()` picks the category, which sets the color. The checks run in this order, and the first match wins:
+
+| Category | Matches |
+| --- | --- |
+| `linebreak` | CR, LF, `Zl`, `Zp` |
+| `whitespace` | Tab, `Zs` (space, no-break space, thin space, ...) |
+| `mark` | `Mn`, `Me` |
+| `printable` | `L`, `M`, `N`, `P`, `S` |
+| `format` | `Cf` (zero-width characters, BOM, bidi marks, ...) |
+| `control` | `Cc` |
+| `other` | Everything else |
+
+`mark` must stay before `printable`, because `Mn` and `Me` are part of `M`. Spacing marks (`Mc`) are deliberately printable.
+
+`charInfo()` picks the label:
+
+| Character | Label |
+| --- | --- |
+| CR, LF | `CR`, `LF` |
+| Tab | `⟶` |
+| Space | `·` |
+| Combining mark | The mark on a dotted circle (U+25CC) |
+| Printable | The character itself |
+| Anything else | `0xNN` up to U+00FF, `U+XXXX` above |
+
+Tooltips show the name (if any), `U+XXXX`, the decimal code point and the category. Names come from the `NAMES` map, with a fallback for each category.
+
+### Line breaks
+
+CRLF, a lone CR and a lone LF each show their badges and then break the line exactly once. U+2028 and U+2029 are coloured as line breaks but do not break the line.
+
+### Counts
+
+- **Characters:** code points.
+- **Hidden:** every character that is not `printable`, including ordinary spaces and line breaks. Not shown when zero.
+- **Bytes:** UTF-8 length.
+
+## Common changes
+
+**Name a character:** add its code point to `NAMES` in `viewChars.js`.
+
+**Add or rename a category:**
+
+1. `categoryOf()`, `CATEGORY_LABEL` and `FALLBACK_NAME` in `viewChars.js`
+2. `--cat-*` variables, light and dark, plus the `.swatch` and `.char` rules in `style.css`
+3. The legend in `index.html`
+4. Tests, this file and the README
+
+In source and tests, write invisible characters as explicit code points (`String.fromCodePoint(0x200b)`) or escapes, never as literal characters.
+
+## Build and deployment
+
+- The Vite root is `src/`; output goes to `dist/` in the project root. Vitest's root is set back to the project root in [`vite.config.js`](vite.config.js).
+- `base: './'` keeps asset URLs relative, because the site is served from a subfolder. Do not add root-absolute URLs such as `/assets/...`.
+
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) tests, builds and uploads the site on every push to `main`, except pushes that change only Markdown or `.vscode/`. **Pushing to `main` publishes to the live site.**
+
+- Upload uses `lftp` over FTP with TLS. The host rejects unencrypted connections, so keep `ftp:ssl-force` on.
+- Files go to the FTP account's login directory. That account must open in this app's own folder, or the upload would overwrite another site's `index.html`.
+- Old files are not deleted from the server, so hashed assets from earlier builds remain.
+- `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` are secrets of the `ypakala.com` GitHub environment. Never commit or print them.
+
+## Licence
+
+MIT. Keep both copyright lines in [`LICENSE`](LICENSE): the project was inspired by [BurninLeo/see-non-printable-characters](https://github.com/BurninLeo/see-non-printable-characters).
