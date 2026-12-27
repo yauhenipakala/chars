@@ -1,4 +1,4 @@
-# View non-printable unicode characters
+# Find hidden characters
 
 A pure-JavaScript, browser-only tool that reveals invisible / non-printable
 Unicode characters hidden in a string — non-breaking spaces, zero-width spaces,
