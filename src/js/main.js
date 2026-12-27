@@ -1,5 +1,5 @@
 import '../style.css';
-import { analyze } from './viewChars.js';
+import { analyze, cleanText } from './viewChars.js';
 import { renderFindings, renderTokens, summaryText, tooltipShift } from './render.js';
 
 // Demo string carried over from the original tool. Built from explicit code
@@ -15,6 +15,7 @@ const DEMO =
 const input = document.querySelector('#input');
 const clear = document.querySelector('#clear');
 const summary = document.querySelector('#summary');
+const copy = document.querySelector('#copy');
 const findingsList = document.querySelector('#findings');
 const output = document.querySelector('#output');
 const counts = document.querySelector('#counts');
@@ -32,6 +33,8 @@ function update() {
   output.replaceChildren(renderTokens(tokens));
   counts.textContent = charCount ? `${charCount} characters${SEP}${byteCount} bytes` : '';
   clear.hidden = charCount === 0;
+  // Nothing to offer when cleaning would not change the text.
+  copy.hidden = cleanText(input.value) === input.value;
 }
 
 // Grow the textarea to fit its content, up to the max-height set in CSS.
@@ -60,6 +63,21 @@ clear.addEventListener('click', () => {
   autoGrow();
   update();
   input.focus();
+});
+
+const COPY_LABEL = 'Copy clean text';
+let copyTimer;
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(cleanText(input.value));
+    copy.textContent = 'Copied';
+  } catch {
+    copy.textContent = 'Could not copy';
+  }
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
+    copy.textContent = COPY_LABEL;
+  }, 2000);
 });
 
 // Tooltips are centered on their character; nudge those that would be cut off

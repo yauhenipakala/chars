@@ -39,7 +39,7 @@ Run `npm test` and `npm run build` before committing code changes. There is no l
 | --- | --- |
 | `src/index.html` | Page markup and legend, plus the links and privacy note, both collapsed by default with `<details>` |
 | `src/style.css` | All styles; colors are CSS variables with light and dark values; keep text contrast at 4.5:1 or higher. Up to 640px wide, the page drops the card design and uses the full width |
-| `src/js/viewChars.js` | Pure logic: classify characters, build tokens, count. No DOM access |
+| `src/js/viewChars.js` | Pure logic: classify characters, build tokens, count, clean text. No DOM access |
 | `src/js/render.js` | Turns results into DOM nodes and text (summary, findings list, output); calculates how far to move a tooltip to keep it on screen |
 | `src/js/main.js` | Wires the page together: demo text, input events, Clear button, counts, textarea auto-grow, tooltip position |
 | `test/viewChars.test.js` | Logic tests, run in Node |
@@ -57,6 +57,7 @@ The page answers one question: is anything hidden in this text? After the input 
 
 - The input starts at 3 lines, grows with its content up to about a third of the screen height, then scrolls.
 - The findings list has one row per kind of character, in order of first appearance: badge, readable name, code point (unless the badge shows it) and count. It shows at most 8 kinds and says how many are left.
+- **Copy clean text** puts a cleaned copy on the clipboard and leaves the input unchanged. It is shown only when cleaning would change the text.
 - Clear empties the input and focuses it. It is not shown when the input is empty.
 
 ### Characters
@@ -103,6 +104,16 @@ In the page itself only LF occurs, because a browser's textarea turns pasted CR 
 - **Characters:** code points.
 - **Hidden** (the summary): every character that is not `printable`, except ordinary spaces (U+0020) and line feeds, which are expected in any text.
 - **Bytes:** UTF-8 length.
+
+### Cleaning
+
+`cleanText()` must never damage visible text.
+
+- **Removed:** format and control characters, and tag characters outside regional flags.
+- **Replaced:** unusual spaces become an ordinary space; vertical tab, form feed, U+0085, U+2028 and U+2029 become a line feed.
+- **Kept:** tabs, CR, LF, combining marks and variation selectors, visible Arabic number signs, and zero-width joiners inside emoji or in scripts that need them for spelling (Arabic, Devanagari and others). Unassigned and private-use characters are kept too, because their meaning is unknown.
+
+So a text can still have hidden characters after cleaning, for example combining marks.
 
 ## Common changes
 

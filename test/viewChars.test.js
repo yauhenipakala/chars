@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { codePointHex, charInfo, analyze } from '../src/js/viewChars.js';
+import { codePointHex, charInfo, analyze, cleanText } from '../src/js/viewChars.js';
 
 const NBSP = String.fromCodePoint(0x00a0);
 const ELLIPSIS = String.fromCodePoint(0x2026);
@@ -130,6 +130,50 @@ describe('analyze findings', () => {
       [0x200b, 2],
       [0x00a0, 1],
     ]);
+  });
+});
+
+describe('cleanText', () => {
+  it('removes zero-width, bidi and control characters', () => {
+    expect(cleanText(BOM + 'be' + ZWSP + 'hind\u00ad\u202e\u2060' + ESC)).toBe('behind');
+  });
+
+  it('replaces unusual spaces with ordinary ones', () => {
+    expect(cleanText('a' + NBSP + 'b\u2009c\u3000d')).toBe('a b c d');
+  });
+
+  it('replaces unusual line separators with a line feed', () => {
+    expect(cleanText('a\u2028b\u2029c\u0085d\u000be')).toBe('a\nb\nc\nd\ne');
+  });
+
+  it('keeps ordinary text, tabs, line breaks and accents as they are', () => {
+    const text = 'Two words,\ta tab\r\nand cafe' + COMBINING_ACUTE + '\n';
+    expect(cleanText(text)).toBe(text);
+  });
+
+  it('keeps joiners inside emoji but removes stray ones', () => {
+    const family = '\u{1f468}\u200d\u{1f469}\u200d\u{1f467}';
+    const rainbowFlag = '\u{1f3f3}\ufe0f\u200d\u{1f308}';
+    const technologist = '\u{1f469}\u{1f3fd}\u200d\u{1f4bb}';
+    expect(cleanText(family + rainbowFlag + technologist)).toBe(family + rainbowFlag + technologist);
+    expect(cleanText('a\u200db' + EMOJI + '\u200d')).toBe('ab' + EMOJI);
+  });
+
+  it('keeps joiners in scripts that need them for spelling', () => {
+    const persian = '\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645';
+    const hindi = '\u0915\u094d\u200d\u0937';
+    expect(cleanText(persian)).toBe(persian);
+    expect(cleanText(hindi)).toBe(hindi);
+  });
+
+  it('keeps regional flags but removes text hidden in tag characters', () => {
+    const scotland = '\u{1f3f4}\u{e0067}\u{e0062}\u{e0073}\u{e0063}\u{e0074}\u{e007f}';
+    expect(cleanText(scotland)).toBe(scotland);
+    expect(cleanText('hi\u{e0068}\u{e0065}\u{e0079}')).toBe('hi');
+  });
+
+  it('keeps visible Arabic number signs', () => {
+    expect(cleanText('\u0600\u0661 \u06dd')).toBe('\u0600\u0661 \u06dd');
   });
 });
 

@@ -18,14 +18,26 @@
 
       <div class="field-header">
         <label class="field-label" for="input">Paste your text here:</label>
-        <button id="clear" class="clear" type="button">Clear</button>
+        <button id="clear" class="text-button" type="button">Clear</button>
       </div>
       <textarea id="input" rows="3" dir="auto"></textarea>
 
       <div id="output" class="output" dir="auto"></div>
       <div id="counts" class="counts"></div>
 
-      <p id="summary" class="summary" role="status"></p>
+      <div class="summary-header">
+        <p id="summary" class="summary" role="status"></p>
+        <button
+          id="copy"
+          class="text-button"
+          type="button"
+          title="Without invisible characters, and with ordinary spaces"
+          aria-live="polite"
+          hidden
+        >
+          Copy clean text
+        </button>
+      </div>
       <ul id="findings" class="findings"></ul>
       <div class="legend" aria-hidden="true">
         <span class="legend-item"><span class="swatch whitespace"></span>Whitespace</span>

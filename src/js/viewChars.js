@@ -280,3 +280,56 @@ export function analyze(str) {
     findings: [...findings.values()],
   };
 }
+
+const JOINER = /^[\u200c\u200d]$/;
+const PICTOGRAPH = /^\p{Extended_Pictographic}$/u;
+// What can come right before a joiner inside an emoji: a pictograph, a skin
+// tone or the emoji variation selector.
+const EMOJI_PART = /^[\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f]$/u;
+// Scripts whose spelling relies on zero-width joiners and non-joiners.
+const JOINING_SCRIPT = new RegExp(
+  '^[' +
+    [
+      'Arabic', 'Syriac', 'Nko', 'Mongolian', 'Devanagari', 'Bengali', 'Gurmukhi', 'Gujarati',
+      'Oriya', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Sinhala', 'Khmer', 'Myanmar',
+    ]
+      .map((script) => `\\p{Script=${script}}`)
+      .join('') +
+    ']$',
+  'u',
+);
+// Format characters that are drawn, such as the Arabic number sign.
+const VISIBLE_FORMAT = /^[\u0600-\u0605\u06dd\u070f\u0890\u0891\u08e2\u{110bd}\u{110cd}]$/u;
+// Vertical tab, form feed, next line, line and paragraph separators.
+const UNUSUAL_BREAK = /^[\u000b\u000c\u0085\u2028\u2029]$/;
+// Tag characters are valid only in regional flags (Scotland, Wales, ...).
+// Anywhere else they are a way to hide text.
+const FLAG_OR_TAG =
+  /(\u{1f3f4}[\u{e0030}-\u{e0039}\u{e0061}-\u{e007a}]{3,6}\u{e007f})|[\u{e0000}-\u{e007f}]/gu;
+const TAG = /^[\u{e0020}-\u{e007f}]$/u;
+
+function isMeaningfulJoiner(prev = '', next = '') {
+  return JOINING_SCRIPT.test(prev) || (EMOJI_PART.test(prev) && PICTOGRAPH.test(next));
+}
+
+/**
+ * Remove invisible characters and replace unusual spaces and line separators
+ * with ordinary ones. Anything that visible text depends on is kept: tabs, line
+ * breaks, combining marks, and joiners in emoji and in scripts that need them.
+ *
+ * @param {string} str
+ * @returns {string}
+ */
+export function cleanText(str) {
+  const chars = [...str.replace(FLAG_OR_TAG, (_, flag) => flag ?? '')];
+  return chars
+    .map((char, i) => {
+      if (SPACE_SEPARATOR.test(char)) return SPACE;
+      if (UNUSUAL_BREAK.test(char)) return LF;
+      if (char === TAB || char === LF || char === CR) return char;
+      if (JOINER.test(char)) return isMeaningfulJoiner(chars[i - 1], chars[i + 1]) ? char : '';
+      if (TAG.test(char) || VISIBLE_FORMAT.test(char)) return char;
+      return FORMAT.test(char) || CONTROL.test(char) ? '' : char;
+    })
+    .join('');
+}
