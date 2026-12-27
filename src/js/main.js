@@ -94,3 +94,5 @@ output.addEventListener('mouseover', (event) => {
 input.value = DEMO;
 autoGrow();
 update();
+// Safari can run this script before the styles apply, so measure again after that.
+window.addEventListener('load', autoGrow);
