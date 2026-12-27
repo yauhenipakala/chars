@@ -113,6 +113,7 @@ In the page itself only LF occurs, because a browser's textarea turns pasted CR 
 `cleanText()` must never damage visible text.
 
 - **Removed:** format and control characters, blank characters without width, tag characters outside regional flags, and all general combining marks (`MARK_RANGES`) on a letter that has more than 3 of them ("Zalgo" text). A real accent on such a letter is lost too.
+- **Trimmed:** blank lines before and after the text. The first line's indent and the last line's trailing spaces stay.
 - **Replaced:** unusual spaces, and blank characters that take up space (U+2800, U+3164, U+FFA0), become an ordinary space; vertical tab, form feed, U+0085, U+2028 and U+2029 become a line feed.
 - **Kept:** tabs, CR, LF, up to 3 general combining marks on a letter, marks of specific scripts (Hebrew, Thai and others), variation selectors, visible Arabic number signs, and zero-width joiners inside emoji or in scripts that need them for spelling (Arabic, Devanagari and others). Blank characters stay inside Braille, Old Korean syllables and musical notation. Unassigned and private-use characters are kept too, because their meaning is unknown.
 

@@ -357,11 +357,22 @@ function removePiledMarks(str) {
   });
 }
 
+// Copied text often comes with blank lines around it. The indent of the first
+// line and spaces at the end of the last one are kept.
+function trimBlankLines(str) {
+  const indent = str.slice(0, str.length - str.trimStart().length);
+  const start = Math.max(indent.lastIndexOf(LF), indent.lastIndexOf(CR)) + 1;
+  const text = str.slice(start);
+  const end = text.trimEnd().length;
+  const firstBreak = text.slice(end).search(/[\r\n]/);
+  return firstBreak === -1 ? text : text.slice(0, end + firstBreak);
+}
+
 /**
- * Remove invisible characters and piled-up combining marks, and replace unusual
- * spaces and line separators with ordinary ones. Anything that visible text
- * depends on is kept: tabs, line breaks, ordinary accents, and joiners in emoji
- * and in scripts that need them.
+ * Remove invisible characters, piled-up combining marks and blank lines around
+ * the text, and replace unusual spaces and line separators with ordinary ones.
+ * Anything that visible text depends on is kept: tabs, line breaks, ordinary
+ * accents, and joiners in emoji and in scripts that need them.
  *
  * @param {string} str
  * @returns {string}
@@ -380,5 +391,5 @@ export function cleanText(str) {
       return FORMAT.test(char) || CONTROL.test(char) ? '' : char;
     })
     .join('');
-  return removePiledMarks(visible);
+  return trimBlankLines(removePiledMarks(visible));
 }

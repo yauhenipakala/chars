@@ -173,8 +173,20 @@ describe('cleanText', () => {
   });
 
   it('keeps ordinary text, tabs, line breaks and accents as they are', () => {
-    const text = 'Two words,\ta tab\r\nand cafe' + COMBINING_ACUTE + '\n';
+    const text = 'Two words,\ta tab\r\n\r\nand cafe' + COMBINING_ACUTE;
     expect(cleanText(text)).toBe(text);
+  });
+
+  it('removes blank lines around the text, but not inside it', () => {
+    expect(cleanText('\n\nSee' + NBSP + 'it\n\n\n')).toBe('See it');
+    expect(cleanText('\r\n \t\r\na\n\nb\r\n\t\r\n')).toBe('a\n\nb');
+    expect(cleanText(ZWSP + '\na\n' + BOM)).toBe('a');
+    expect(cleanText('\n\n')).toBe('');
+  });
+
+  it('keeps the indent of the first line and spaces after the last one', () => {
+    expect(cleanText('\n    indented\nend  \n')).toBe('    indented\nend  ');
+    expect(cleanText('  a  ')).toBe('  a  ');
   });
 
   it('keeps joiners inside emoji but removes stray ones', () => {
