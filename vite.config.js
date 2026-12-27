@@ -6,6 +6,8 @@ const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 export default defineConfig({
   // index.html and app source live under src/, so that is the Vite root.
   root: 'src',
+  // Relative URLs, so the build works from any subfolder (e.g. /chars/).
+  base: './',
   build: {
     // Emit the production bundle to <projectRoot>/dist, not src/dist.
     outDir: '../dist',
