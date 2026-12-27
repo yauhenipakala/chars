@@ -126,14 +126,36 @@ h2 {
 
 .lede {
   color: var(--muted);
-  margin: 0 0 2rem;
+  margin: 0 0 1.5rem;
+}
+
+.field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.25rem;
+  margin-bottom: 0.25rem;
 }
 
 .field-label {
-  display: block;
-  margin-bottom: 0.5rem;
   font-weight: 600;
   font-size: 0.95rem;
+}
+
+.clear {
+  padding: 0.35rem 0.6rem;
+  margin-right: -0.6rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.clear:hover {
+  text-decoration: underline;
 }
 
 textarea {
@@ -145,10 +167,10 @@ textarea {
   border: 1px solid var(--field-border);
   border-radius: 10px;
   padding: 0.75rem 0.85rem;
-  /* Height is driven by JS (auto-grow to fit content); hide the native
-     scrollbar and disable manual resize so the two don't fight. */
-  min-height: 6.5rem;
-  overflow-y: hidden;
+  /* Height is driven by JS (auto-grow to fit content), so manual resize is
+     off. Long text scrolls, which keeps the result below on screen. */
+  max-height: max(35vh, 6rem);
+  overflow-y: auto;
   resize: none;
 }
 
@@ -158,14 +180,91 @@ textarea:focus {
   box-shadow: 0 0 0 3px var(--ring);
 }
 
-/* Legend */
+/* Summary and list of the hidden characters found */
+.summary {
+  margin: 1.5rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.findings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0.5rem 2rem;
+  margin: 0.75rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.findings:empty {
+  margin: 0 0 0.75rem;
+}
+
+.findings li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.findings .char {
+  flex: none;
+  min-width: 4.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.finding-code,
+.finding-count,
+.findings-rest {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.finding-code {
+  font-family: var(--font-mono);
+}
+
+.finding-count {
+  margin-left: auto;
+}
+
+/* Output */
+.output {
+  margin: 1.25rem 0 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background-color: var(--field-bg);
+  padding: 0.85rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 2.4;
+  cursor: default;
+  min-height: 3rem;
+  word-break: break-all;
+}
+
+.output:empty {
+  display: none;
+}
+
+.counts {
+  margin-bottom: 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Legend: explains the badge colors, so it is only shown with a result. */
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1rem;
-  margin: 1.5rem 0 0.5rem;
+  margin: 2.25rem 0 1rem;
   font-size: 0.82rem;
   color: var(--muted);
+}
+
+.output:empty ~ .legend {
+  display: none;
 }
 
 .legend-item {
@@ -188,27 +287,6 @@ textarea:focus {
 .swatch.mark { background-color: var(--cat-mark-bg); }
 .swatch.other { background-color: var(--cat-other-bg); }
 
-/* Output */
-.output {
-  margin: 0.5rem 0 0.75rem;
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  background-color: var(--field-bg);
-  padding: 0.85rem 0.7rem;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  line-height: 2.4;
-  cursor: default;
-  min-height: 3rem;
-  word-break: break-all;
-}
-
-.counts {
-  margin-bottom: 1rem;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
 /* Each rendered character is an anchor for its tooltip. */
 .char {
   position: relative;
@@ -229,6 +307,12 @@ textarea:focus {
 .char.whitespace .glyph {
   color: var(--cat-whitespace-fg);
   background-color: var(--cat-whitespace-bg);
+}
+
+/* Ordinary spaces: a faint dot, so that unusual whitespace stands out. */
+.char.plain .glyph {
+  color: var(--muted);
+  background: none;
 }
 
 .char.linebreak .glyph {
@@ -262,7 +346,7 @@ textarea:focus {
   background-color: var(--cat-other-bg);
 }
 
-.char:hover .glyph {
+.output .char:hover .glyph {
   box-shadow: 0 0 0 2px var(--ring);
 }
 
@@ -329,6 +413,11 @@ textarea:focus {
     border-radius: 0;
     box-shadow: none;
     padding: 1.5rem 1rem 0;
+  }
+
+  /* iOS zooms the page in when a field with smaller text gets focus. */
+  textarea {
+    font-size: 1rem;
   }
 
   .footer {

@@ -40,16 +40,24 @@ Run `npm test` and `npm run build` before committing code changes. There is no l
 | `src/index.html` | Page markup and legend, plus the links and privacy note, both collapsed by default with `<details>` |
 | `src/style.css` | All styles; colors are CSS variables with light and dark values; keep text contrast at 4.5:1 or higher. Up to 640px wide, the page drops the card design and uses the full width |
 | `src/js/viewChars.js` | Pure logic: classify characters, build tokens, count. No DOM access |
-| `src/js/render.js` | Turns tokens into DOM nodes; calculates how far to move a tooltip to keep it on screen |
-| `src/js/main.js` | Wires the page together: demo text, input events, counts, textarea auto-grow, tooltip position |
+| `src/js/render.js` | Turns results into DOM nodes and text (summary, findings list, output); calculates how far to move a tooltip to keep it on screen |
+| `src/js/main.js` | Wires the page together: demo text, input events, Clear button, counts, textarea auto-grow, tooltip position |
 | `test/viewChars.test.js` | Logic tests, run in Node |
 | `test/render.test.js` | DOM tests, run in jsdom through a per-file `@vitest-environment` comment |
 
-Data flow: input text → `analyze()` → tokens and counts → `renderTokens()` → `#output`. Input is debounced by 100 ms.
+Data flow: input text → `analyze()` → tokens, counts and findings → `renderTokens()`, `summaryText()` and `renderFindings()` → `#output`, `#summary` and `#findings`. Input is debounced by 100 ms.
 
 Keep `viewChars.js` free of DOM code so that it stays testable in Node.
 
 ## Behavior
+
+### Page order
+
+The page answers one question: is anything hidden in this text? After the input come the marked text, the counts, the summary, the list of what was found and the color legend. Keep anything new from pushing these down on a phone.
+
+- The input starts at 3 lines, grows with its content up to about a third of the screen height, then scrolls.
+- The findings list has one row per kind of character, in order of first appearance: badge, readable name, code point (unless the badge shows it) and count. It shows at most 8 kinds and says how many are left.
+- Clear empties the input and focuses it. It is not shown when the input is empty.
 
 ### Characters
 
@@ -75,7 +83,7 @@ Text is processed by Unicode code point, not by UTF-16 unit or grapheme. An emoj
 | --- | --- |
 | CR, LF | `CR`, `LF` |
 | Tab | `⟶` |
-| Space | `·` |
+| Space | `·`, faint and without a badge |
 | Combining mark | The mark on a dotted circle (U+25CC) |
 | Printable | The character itself |
 | Anything else | `0xNN` up to U+00FF, `U+XXXX` above |
@@ -88,10 +96,12 @@ Long output wraps between characters, never inside a badge such as `U+200B`.
 
 CRLF, a lone CR and a lone LF each show their badges and then break the line exactly once. U+2028 and U+2029 are coloured as line breaks but do not break the line.
 
+In the page itself only LF occurs, because a browser's textarea turns pasted CR and CRLF into LF. The CR handling applies to `analyze()` when it is called directly.
+
 ### Counts
 
 - **Characters:** code points.
-- **Hidden:** every character that is not `printable`, including ordinary spaces and line breaks. Not shown when zero.
+- **Hidden** (the summary): every character that is not `printable`, except ordinary spaces (U+0020) and line feeds, which are expected in any text.
 - **Bytes:** UTF-8 length.
 
 ## Common changes

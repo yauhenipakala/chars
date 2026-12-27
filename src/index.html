@@ -7,19 +7,26 @@
       name="description"
       content="Reveal invisible and non-printable Unicode characters hidden in a string — non-breaking spaces, zero-width spaces, BOMs and control codes. Runs entirely in your browser."
     />
-    <title>View non-printable unicode characters</title>
+    <title>Hidden characters: find invisible Unicode in text</title>
   </head>
   <body>
     <main class="main">
-      <h1>View non-printable unicode characters</h1>
+      <h1>Hidden characters</h1>
       <p class="lede">
-        Reveal the invisible and non-printable characters that may be hidden in
-        copy&amp;pasted strings. Everything runs locally in your browser.
+        Find invisible characters in your text. Nothing leaves your browser.
       </p>
 
-      <label class="field-label" for="input">Paste your text here:</label>
-      <textarea id="input" rows="8" dir="auto"></textarea>
+      <div class="field-header">
+        <label class="field-label" for="input">Paste your text here:</label>
+        <button id="clear" class="clear" type="button">Clear</button>
+      </div>
+      <textarea id="input" rows="3" dir="auto"></textarea>
 
+      <div id="output" class="output" dir="auto"></div>
+      <div id="counts" class="counts"></div>
+
+      <p id="summary" class="summary" role="status"></p>
+      <ul id="findings" class="findings"></ul>
       <div class="legend" aria-hidden="true">
         <span class="legend-item"><span class="swatch whitespace"></span>Whitespace</span>
         <span class="legend-item"><span class="swatch linebreak"></span>Line break</span>
@@ -28,9 +35,6 @@
         <span class="legend-item"><span class="swatch mark"></span>Combining mark</span>
         <span class="legend-item"><span class="swatch other"></span>Other</span>
       </div>
-
-      <div id="output" class="output" dir="auto"></div>
-      <div id="counts" class="counts"></div>
 
       <details class="collapse">
         <summary><h2>Helpful sites for details on UTF characters</h2></summary>

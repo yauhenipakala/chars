@@ -1,6 +1,6 @@
 import '../style.css';
 import { analyze } from './viewChars.js';
-import { renderTokens, tooltipShift } from './render.js';
+import { renderFindings, renderTokens, summaryText, tooltipShift } from './render.js';
 
 // Demo string carried over from the original tool. Built from explicit code
 // points so the invisible characters are unambiguous in source:
@@ -13,26 +13,32 @@ const DEMO =
   'hind' + String.fromCodePoint(0xfeff);
 
 const input = document.querySelector('#input');
+const clear = document.querySelector('#clear');
+const summary = document.querySelector('#summary');
+const findingsList = document.querySelector('#findings');
 const output = document.querySelector('#output');
 const counts = document.querySelector('#counts');
 
 const SEP = ' ' + String.fromCodePoint(0x00b7) + ' '; // " middle-dot "
 
 function update() {
-  const { tokens, charCount, byteCount, hiddenCount } = analyze(input.value);
-  output.replaceChildren(renderTokens(tokens));
-  const parts = [`${charCount} characters`];
-  if (hiddenCount > 0) {
-    parts.push(`${hiddenCount} hidden`);
+  const { tokens, charCount, byteCount, hiddenCount, findings } = analyze(input.value);
+  const text = summaryText(hiddenCount, charCount);
+  // Screen readers announce every write, so only write when the answer changes.
+  if (summary.textContent !== text) {
+    summary.textContent = text;
   }
-  parts.push(`${byteCount} bytes`);
-  counts.textContent = parts.join(SEP);
+  findingsList.replaceChildren(renderFindings(findings));
+  output.replaceChildren(renderTokens(tokens));
+  counts.textContent = charCount ? `${charCount} characters${SEP}${byteCount} bytes` : '';
+  clear.hidden = charCount === 0;
 }
 
-// Grow the textarea to fit its content so nothing is hidden behind a scrollbar.
+// Grow the textarea to fit its content, up to the max-height set in CSS.
 function autoGrow() {
   input.style.height = 'auto';
-  input.style.height = `${input.scrollHeight}px`;
+  const borders = input.offsetHeight - input.clientHeight;
+  input.style.height = `${input.scrollHeight + borders}px`;
 }
 
 function debounce(fn, delay) {
@@ -47,6 +53,13 @@ const debouncedUpdate = debounce(update, 100);
 input.addEventListener('input', () => {
   autoGrow();
   debouncedUpdate();
+});
+
+clear.addEventListener('click', () => {
+  input.value = '';
+  autoGrow();
+  update();
+  input.focus();
 });
 
 // Tooltips are centered on their character; nudge those that would be cut off

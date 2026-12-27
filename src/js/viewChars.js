@@ -25,6 +25,10 @@ const LF = '\n';
 const TAB = '\t';
 const SPACE = ' ';
 
+// Expected in any text, so they are shown in the output but not reported as hidden.
+// (A textarea turns CR and CRLF into LF, so every line break in the page is an LF.)
+const ORDINARY = new Set([SPACE, LF]);
+
 // Human-readable names for the characters people actually come here to find:
 // the C0 controls plus the common invisible / whitespace / format code points.
 const NAMES = {
@@ -150,7 +154,7 @@ export function codePointLabel(cp) {
 }
 
 /**
- * The coarse category used for coloring and the legend.
+ * The coarse category used for coloring.
  * @param {string} char
  * @param {number} cp
  * @returns {'linebreak'|'whitespace'|'format'|'control'|'printable'|'other'}
@@ -238,19 +242,25 @@ export function charInfo(char) {
  *   charCount: number,
  *   byteCount: number,
  *   hiddenCount: number,
+ *   findings: Array<{ info: ReturnType<typeof charInfo>, count: number }>,
  * }}
+ * `findings` groups the hidden characters by code point, in order of first appearance.
  */
 export function analyze(str) {
   const chars = [...str]; // iterate by code point (surrogate pairs count as one)
   const tokens = [];
+  const findings = new Map();
   let hiddenCount = 0;
 
   for (let i = 0; i < chars.length; i++) {
     const char = chars[i];
     const info = charInfo(char);
     tokens.push({ type: 'char', info });
-    if (info.category !== 'printable') {
+    if (info.category !== 'printable' && !ORDINARY.has(char)) {
       hiddenCount++;
+      const finding = findings.get(info.codePoint) ?? { info, count: 0 };
+      finding.count++;
+      findings.set(info.codePoint, finding);
     }
 
     if (char === CR) {
@@ -267,5 +277,6 @@ export function analyze(str) {
     charCount: chars.length,
     byteCount: new TextEncoder().encode(str).length,
     hiddenCount,
+    findings: [...findings.values()],
   };
 }

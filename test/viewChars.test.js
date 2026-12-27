@@ -113,6 +113,26 @@ describe('analyze counts', () => {
   });
 });
 
+describe('analyze findings', () => {
+  it('does not count ordinary spaces and line feeds as hidden', () => {
+    const { hiddenCount, findings } = analyze('two words\nnext line');
+    expect(hiddenCount).toBe(0);
+    expect(findings).toEqual([]);
+  });
+
+  it('counts tabs, carriage returns and unusual spaces as hidden', () => {
+    expect(analyze('a\tb\r\n' + NBSP).hiddenCount).toBe(3);
+  });
+
+  it('groups hidden characters by code point in order of first appearance', () => {
+    const { findings } = analyze(ZWSP + 'a' + NBSP + 'b' + ZWSP);
+    expect(findings.map((f) => [f.info.codePoint, f.count])).toEqual([
+      [0x200b, 2],
+      [0x00a0, 1],
+    ]);
+  });
+});
+
 describe('analyze newline handling (fixed / intuitive)', () => {
   it('renders CRLF as CR badge + LF badge + exactly one break', () => {
     const { tokens } = analyze('\r\n');

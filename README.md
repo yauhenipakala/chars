@@ -9,11 +9,13 @@ Inspired by [BurninLeo/see-non-printable-characters](https://github.com/BurninLe
 
 ## Features
 
+- **Clear answer** — says how many hidden characters the text has and lists
+  each kind by name. Ordinary spaces and line feeds are not counted.
 - **Reveals invisible characters** — walks the input one Unicode code point at a
   time and shows control characters, tabs, spaces, and other non-printables as
   labelled badges, while printable characters render as themselves.
 - **Details on hover** — each character has a tooltip with its decimal code point
-  and hex/`\u` form; the footer reports the character count (code points) and
+  and hex/`\u` form; a line below the output reports the character count (code points) and
   byte count (UTF-8).
 - **Live rendering** — the output updates as you type; there is no submit button.
 - **Intuitive newlines** — every CR, LF, or CRLF shows its badge and breaks the
@@ -33,7 +35,7 @@ Each character is shown as:
 | Carriage return (U+000D) | `CR` badge + line break |
 | Line feed (U+000A) | `LF` badge + line break |
 | Tab (U+0009) | arrow badge |
-| Space (U+0020) | middle-dot badge |
+| Space (U+0020) | faint middle dot |
 | Printable (letter, mark, number, punctuation, symbol) | the glyph itself |
 | Anything else | hex badge (`0xNN` or `U+XXXX`) |
 
