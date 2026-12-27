@@ -31,6 +31,8 @@ npm run preview    # serve dist/ locally
 
 Run `npm test` and `npm run build` before committing code changes. There is no linter; follow [`.editorconfig`](.editorconfig) and the surrounding style.
 
+[`.mcp.json`](.mcp.json) adds the Chrome DevTools MCP server, for checking the page in a real browser. It needs Chrome, uses a temporary profile, and has usage statistics and CrUX lookups turned off. Start `npm run dev` first, then open the URL it prints. Use it to check visual and interaction changes, which the tests do not cover.
+
 ## Structure
 
 | Path | Role |
