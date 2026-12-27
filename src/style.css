@@ -13,7 +13,8 @@
   --muted: #5b6b82;
   --link: #2563eb;
   --field-bg: #ffffff;
-  --field-border: #cbd5e1;
+  --field-border: #2563eb;
+  --field-glow: rgba(37, 99, 235, 0.12);
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 30px rgba(15, 23, 42, 0.08);
   --ring: rgba(37, 99, 235, 0.55);
 
@@ -45,8 +46,9 @@
     --text: #e5e7eb;
     --muted: #94a3b8;
     --link: #7dd3fc;
-    --field-bg: #0d1526;
-    --field-border: #334155;
+    --field-bg: #0b1120;
+    --field-border: #7dd3fc;
+    --field-glow: rgba(125, 211, 252, 0.14);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.5);
     --ring: rgba(125, 211, 252, 0.6);
 
@@ -139,8 +141,8 @@ h2 {
 }
 
 .field-label {
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 700;
+  font-size: 1.05rem;
 }
 
 .text-button {
@@ -160,26 +162,29 @@ h2 {
   text-decoration: underline;
 }
 
+/* The main element of the page, and the only one with an accent-colored frame. */
 textarea {
+  display: block;
   width: 100%;
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
   color: var(--text);
   background-color: var(--field-bg);
-  border: 1px solid var(--field-border);
-  border-radius: 10px;
-  padding: 0.75rem 0.85rem;
+  border: 2px solid var(--field-border);
+  border-radius: 12px;
+  box-shadow: 0 0 0 4px var(--field-glow);
+  padding: 0.85rem 1rem;
   /* Height is driven by JS (auto-grow to fit content), so manual resize is
      off. Long text scrolls, which keeps the result below on screen. */
-  max-height: max(35vh, 6rem);
+  max-height: max(35vh, 10.5rem);
   overflow-y: auto;
   resize: none;
 }
 
 textarea:focus {
   outline: none;
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px var(--ring);
+  box-shadow: 0 0 0 4px var(--ring);
 }
 
 /* Summary and list of the hidden characters found */
@@ -239,18 +244,27 @@ textarea:focus {
   margin-left: auto;
 }
 
-/* Output */
+/* Output: a thin neutral border, so that it is not mistaken for the input. */
+.output-label {
+  margin: 1.75rem 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.output-label:has(+ .output:empty) {
+  display: none;
+}
+
 .output {
-  margin: 1.25rem 0 0.75rem;
+  margin: 0 0 0.75rem;
   border: 1px solid var(--card-border);
   border-radius: 10px;
-  background-color: var(--field-bg);
-  padding: 0.85rem 0.7rem;
+  padding: 0.6rem 0.7rem;
   font-family: var(--font-mono);
   font-size: 0.95rem;
   line-height: 2.4;
   cursor: default;
-  min-height: 3rem;
   word-break: break-all;
 }
 
