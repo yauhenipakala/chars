@@ -82,6 +82,8 @@ Text is processed by Unicode code point, not by UTF-16 unit or grapheme. An emoj
 
 Tooltips show the name (if any), `U+XXXX`, the decimal code point and the category. Names come from the `NAMES` map, with a fallback for each category.
 
+Long output wraps between characters, never inside a badge such as `U+200B`.
+
 ### Line breaks
 
 CRLF, a lone CR and a lone LF each show their badges and then break the line exactly once. U+2028 and U+2029 are coloured as line breaks but do not break the line.

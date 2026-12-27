@@ -218,6 +218,8 @@ textarea:focus {
   padding: 0.05em 0.28em;
   margin: 0 1px;
   border-radius: 4px;
+  /* Lines may break between characters, but not inside a badge like U+200B. */
+  white-space: nowrap;
 }
 
 .char.printable .glyph {
