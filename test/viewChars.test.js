@@ -212,6 +212,37 @@ describe('cleanText', () => {
     expect(cleanText(music)).toBe(music);
   });
 
+  it('removes marks piled up on a letter (Zalgo text)', () => {
+    const piled =
+      'k\u0336\u031d\u032d\u0314\u0303\u0300\u031a' +
+      'i\u0337\u0317\u0316\u0318\u0303\u0311\u0302' +
+      'n\u0334\u0327\u031c\u032c\u0306\u0307\u0310' +
+      's\u0335\u0328\u0324\u031e\u0314\u0311\u030d' +
+      'k\u0336\u031e\u031c\u0300\u0305\u030d\u031a' +
+      'i\u0337\u0321\u0319\u0331\u030a\u0303\u0302';
+    expect(cleanText(piled + ' is common')).toBe('kinski is common');
+    expect(cleanText(piled.normalize('NFC') + ' is common')).toBe('kinski is common');
+    // Zero-width characters between the marks must not hide the pile.
+    expect(cleanText('a\u0300\u0301\u200b\u0302\u0303b')).toBe('ab');
+    expect(cleanText('a\u0300\u0301\u0489\u0302b')).toBe('ab');
+  });
+
+  it('keeps up to three marks on a letter, and marks of other scripts', () => {
+    const texts = [
+      'Vi\u1ec7t \u1ebf',
+      '\u1fa7 \u1f87 \u0390',
+      'o\u0323\u0300 e\u0323\u0301',
+      '\u01d8 caf\u00e9',
+      '\u05d1\u05bc\u05b0\u05e8\u05b5\u05d0\u05e9\u05c1\u05b4\u0596\u05d9\u05ea',
+      '\u0e17\u0e35\u0e48',
+      '1\ufe0f\u20e3',
+    ];
+    for (const text of texts) {
+      expect(cleanText(text)).toBe(text);
+      expect(cleanText(text.normalize('NFD'))).toBe(text.normalize('NFD'));
+    }
+  });
+
   it('keeps visible Arabic number signs', () => {
     expect(cleanText('\u0600\u0661 \u06dd')).toBe('\u0600\u0661 \u06dd');
   });

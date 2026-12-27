@@ -11,8 +11,9 @@ Inspired by [BurninLeo/see-non-printable-characters](https://github.com/BurninLe
 
 - **Clear answer** — says how many hidden characters the text has and lists
   each kind by name. Ordinary spaces and line feeds are not counted.
-- **Copy clean text** — copies your text without invisible characters and with
-  ordinary spaces. Accents, emoji and joiners that some scripts need are kept.
+- **Copy clean text** — copies your text without invisible characters and
+  piled-up accents ("Zalgo" text), and with ordinary spaces. Normal accents,
+  emoji and joiners that some scripts need are kept.
 - **Reveals invisible characters** — walks the input one Unicode code point at a
   time and shows control characters, tabs, spaces, and other non-printables as
   labelled badges, while printable characters render as themselves.

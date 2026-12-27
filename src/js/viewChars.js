@@ -340,10 +340,28 @@ function isMeaningfulJoiner(prev = '', next = '') {
   return JOINING_SCRIPT.test(prev) || (EMOJI_PART.test(prev) && PICTOGRAPH.test(next));
 }
 
+// Combining marks that are not tied to one script. "Zalgo" text piles them up
+// on a letter; real spelling needs three at most (Ancient Greek).
+const MARK_RANGES = '\\u0300-\\u036f\\u0488\\u0489\\u1ab0-\\u1aff\\u1dc0-\\u1dff\\u20d0-\\u20ff\\ufe20-\\ufe2f';
+const GENERAL_MARK = new RegExp(`[${MARK_RANGES}]`, 'g');
+const MARKED_LETTER = new RegExp(`\\P{M}?[${MARK_RANGES}]+`, 'gu');
+const MAX_MARKS = 3;
+
+// A piled-up letter loses all its marks: nothing tells which of them is real.
+function removePiledMarks(str) {
+  return str.replace(MARKED_LETTER, (letter) => {
+    // Split merged letters such as U+00E9, so that their accents count too.
+    const split = letter.normalize('NFD');
+    const markCount = split.match(GENERAL_MARK)?.length ?? 0;
+    return markCount > MAX_MARKS ? split.replace(GENERAL_MARK, '').normalize('NFC') : letter;
+  });
+}
+
 /**
- * Remove invisible characters and replace unusual spaces and line separators
- * with ordinary ones. Anything that visible text depends on is kept: tabs, line
- * breaks, combining marks, and joiners in emoji and in scripts that need them.
+ * Remove invisible characters and piled-up combining marks, and replace unusual
+ * spaces and line separators with ordinary ones. Anything that visible text
+ * depends on is kept: tabs, line breaks, ordinary accents, and joiners in emoji
+ * and in scripts that need them.
  *
  * @param {string} str
  * @returns {string}
@@ -351,7 +369,7 @@ function isMeaningfulJoiner(prev = '', next = '') {
 export function cleanText(str) {
   const chars = [...str.replace(FLAG_OR_TAG, (_, flag) => flag ?? '')];
   const hasBraille = /[\u2801-\u28ff]/.test(str);
-  return chars
+  const visible = chars
     .map((char, i) => {
       if (SPACE_SEPARATOR.test(char)) return SPACE;
       if (BLANK.test(char)) return cleanBlank(char, chars[i - 1], chars[i + 1], hasBraille);
@@ -362,4 +380,5 @@ export function cleanText(str) {
       return FORMAT.test(char) || CONTROL.test(char) ? '' : char;
     })
     .join('');
+  return removePiledMarks(visible);
 }
