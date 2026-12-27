@@ -1,7 +1,7 @@
 /**
  * Pure, DOM-free logic for revealing non-printable Unicode characters.
  *
- * Ported from the original PHP tool (BurninLeo/see-non-printable-characters).
+ * Inspired by the original PHP tool (BurninLeo/see-non-printable-characters).
  * Everything here returns plain data so it can be unit-tested without a browser.
  */
 
