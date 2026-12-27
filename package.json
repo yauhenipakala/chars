@@ -1,5 +1,5 @@
 {
-  "name": "see-non-printable-characters",
+  "name": "chars",
   "version": "1.0.0",
   "description": "Browser tool to reveal non-printable / invisible Unicode characters in a string",
   "type": "module",
