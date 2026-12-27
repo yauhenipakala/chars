@@ -55,3 +55,19 @@ export function renderTokens(tokens) {
   }
   return fragment;
 }
+
+const TOOLTIP_MARGIN = 8; // minimum gap to the viewport edge, in px
+
+/**
+ * How far to move a tooltip horizontally so it stays inside the viewport.
+ * If it is wider than the viewport, its start is kept visible.
+ * @param {number} left - left edge of the centered tooltip
+ * @param {number} right - right edge of the centered tooltip
+ * @param {number} viewportWidth
+ * @returns {number} offset in px, 0 when the tooltip already fits
+ */
+export function tooltipShift(left, right, viewportWidth) {
+  const toRight = TOOLTIP_MARGIN - left;
+  const toLeft = viewportWidth - TOOLTIP_MARGIN - right;
+  return Math.max(toRight, Math.min(toLeft, 0));
+}

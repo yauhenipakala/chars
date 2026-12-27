@@ -40,8 +40,8 @@ Run `npm test` and `npm run build` before committing code changes. There is no l
 | `src/index.html` | Page markup and legend, plus the links and privacy note, both collapsed by default with `<details>` |
 | `src/style.css` | All styles; colors are CSS variables with light and dark values. Up to 640px wide, the page drops the card design and uses the full width |
 | `src/js/viewChars.js` | Pure logic: classify characters, build tokens, count. No DOM access |
-| `src/js/render.js` | Turns tokens into DOM nodes |
-| `src/js/main.js` | Wires the page together: demo text, input events, counts, textarea auto-grow |
+| `src/js/render.js` | Turns tokens into DOM nodes; calculates how far to move a tooltip to keep it on screen |
+| `src/js/main.js` | Wires the page together: demo text, input events, counts, textarea auto-grow, tooltip position |
 | `test/viewChars.test.js` | Logic tests, run in Node |
 | `test/render.test.js` | DOM tests, run in jsdom through a per-file `@vitest-environment` comment |
 
@@ -80,7 +80,7 @@ Text is processed by Unicode code point, not by UTF-16 unit or grapheme. An emoj
 | Printable | The character itself |
 | Anything else | `0xNN` up to U+00FF, `U+XXXX` above |
 
-Tooltips show the name (if any), `U+XXXX`, the decimal code point and the category. Names come from the `NAMES` map, with a fallback for each category.
+Tooltips show the name (if any), `U+XXXX`, the decimal code point and the category. Names come from the `NAMES` map, with a fallback for each category. A tooltip is centered on its character and moved sideways when it would be cut off at the edge of the screen.
 
 Long output wraps between characters, never inside a badge such as `U+200B`.
 

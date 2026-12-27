@@ -271,8 +271,11 @@ textarea:focus {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 0.5rem);
-  transform: translateX(-50%);
+  /* --shift is set in main.js to keep the tooltip on screen. */
+  transform: translateX(calc(-50% + var(--shift, 0px)));
   z-index: 999;
+  /* Let the mouse reach the characters underneath. */
+  pointer-events: none;
   display: none;
   flex-direction: column;
   gap: 0.15rem;

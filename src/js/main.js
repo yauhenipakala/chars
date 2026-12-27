@@ -1,6 +1,6 @@
 import '../style.css';
 import { analyze } from './viewChars.js';
-import { renderTokens } from './render.js';
+import { renderTokens, tooltipShift } from './render.js';
 
 // Demo string carried over from the original tool. Built from explicit code
 // points so the invisible characters are unambiguous in source:
@@ -47,6 +47,17 @@ const debouncedUpdate = debounce(update, 100);
 input.addEventListener('input', () => {
   autoGrow();
   debouncedUpdate();
+});
+
+// Tooltips are centered on their character; nudge those that would be cut off
+// at the edge of the screen. CSS shows the tooltip on hover, so it has a size here.
+output.addEventListener('mouseover', (event) => {
+  const tooltip = event.target.closest('.char')?.querySelector('.tooltip');
+  if (!tooltip) return;
+  tooltip.style.setProperty('--shift', '0px');
+  const { left, right } = tooltip.getBoundingClientRect();
+  const shift = tooltipShift(left, right, document.documentElement.clientWidth);
+  tooltip.style.setProperty('--shift', `${shift}px`);
 });
 
 input.value = DEMO;
