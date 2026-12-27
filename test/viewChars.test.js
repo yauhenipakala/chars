@@ -69,6 +69,32 @@ describe('charInfo classification', () => {
     expect(info.tooltip.category).toBe('Combining mark');
   });
 
+  it('classifies letters and symbols that draw nothing as whitespace', () => {
+    const blanks = {
+      '\u115f': 'HANGUL CHOSEONG FILLER',
+      '\u1160': 'HANGUL JUNGSEONG FILLER',
+      '\u2800': 'BRAILLE PATTERN BLANK',
+      '\u3164': 'HANGUL FILLER',
+      '\uffa0': 'HALFWIDTH HANGUL FILLER',
+      '\u{1d159}': 'MUSICAL SYMBOL NULL NOTEHEAD',
+    };
+    for (const [char, name] of Object.entries(blanks)) {
+      expect(charInfo(char)).toMatchObject({ kind: 'hex', category: 'whitespace', name });
+    }
+    expect(charInfo('\u3164').label).toBe('U+3164');
+  });
+
+  it('never treats a character that Unicode calls ignorable as printable', () => {
+    const missed = [];
+    for (let cp = 0; cp <= 0x10ffff; cp++) {
+      const char = String.fromCodePoint(cp);
+      if (/^\p{Default_Ignorable_Code_Point}$/u.test(char) && charInfo(char).category === 'printable') {
+        missed.push(cp.toString(16));
+      }
+    }
+    expect(missed).toEqual([]);
+  });
+
   it('resolves Unicode names for known characters', () => {
     expect(charInfo(ZWSP).name).toBe('ZERO WIDTH SPACE');
     expect(charInfo(NBSP).name).toBe('NO-BREAK SPACE');
@@ -170,6 +196,20 @@ describe('cleanText', () => {
     const scotland = '\u{1f3f4}\u{e0067}\u{e0062}\u{e0073}\u{e0063}\u{e0074}\u{e007f}';
     expect(cleanText(scotland)).toBe(scotland);
     expect(cleanText('hi\u{e0068}\u{e0065}\u{e0079}')).toBe('hi');
+  });
+
+  it('replaces blank characters that take up space and removes the others', () => {
+    expect(cleanText('a\u3164b\uffa0c\u2800d')).toBe('a b c d');
+    expect(cleanText('a\u115f\u1160b\u{1d159}c')).toBe('abc');
+  });
+
+  it('keeps blanks that are part of Braille, Old Korean or musical text', () => {
+    const braille = '\u2813\u2811\u2800\u2800\u2801';
+    const oldKorean = '\u1100\u1160 \u115f\u1161';
+    const music = '\u{1d159}\u{1d165}';
+    expect(cleanText(braille)).toBe(braille);
+    expect(cleanText(oldKorean)).toBe(oldKorean);
+    expect(cleanText(music)).toBe(music);
   });
 
   it('keeps visible Arabic number signs', () => {

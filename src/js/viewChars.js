@@ -10,6 +10,9 @@
 // special-cased whitespace char is rendered as a hex badge.
 const PRINTABLE = /^[\p{L}\p{M}\p{N}\p{P}\p{S}]$/u;
 const SPACE_SEPARATOR = /^\p{Zs}$/u; // includes NBSP, thin space, etc.
+// Letters and symbols by category, but nothing is drawn for them: the Hangul
+// fillers, the empty Braille cell and the empty musical notehead.
+const BLANK = /^[\u115f\u1160\u2800\u3164\uffa0\u{1d159}]$/u;
 const LINE_SEPARATOR = /^[\p{Zl}\p{Zp}]$/u; // U+2028 / U+2029
 const FORMAT = /^\p{Cf}$/u; // zero-width, BOM, bidi marks, ...
 const CONTROL = /^\p{Cc}$/u; // C0 / C1 control codes
@@ -68,6 +71,8 @@ const NAMES = {
   0x7f: 'DELETE',
   0xa0: 'NO-BREAK SPACE',
   0xad: 'SOFT HYPHEN',
+  0x115f: 'HANGUL CHOSEONG FILLER',
+  0x1160: 'HANGUL JUNGSEONG FILLER',
   0x1680: 'OGHAM SPACE MARK',
   0x2000: 'EN QUAD',
   0x2001: 'EM QUAD',
@@ -103,10 +108,14 @@ const NAMES = {
   0x2067: 'RIGHT-TO-LEFT ISOLATE',
   0x2068: 'FIRST STRONG ISOLATE',
   0x2069: 'POP DIRECTIONAL ISOLATE',
+  0x2800: 'BRAILLE PATTERN BLANK',
   0x3000: 'IDEOGRAPHIC SPACE',
+  0x3164: 'HANGUL FILLER',
   0xfeff: 'ZERO WIDTH NO-BREAK SPACE (BOM)',
+  0xffa0: 'HALFWIDTH HANGUL FILLER',
   0xfffc: 'OBJECT REPLACEMENT CHARACTER',
   0xfffd: 'REPLACEMENT CHARACTER',
+  0x1d159: 'MUSICAL SYMBOL NULL NOTEHEAD',
 };
 
 // Display label + fallback name for each category the UI colors by.
@@ -162,6 +171,8 @@ export function codePointLabel(cp) {
 export function categoryOf(char, cp) {
   if (cp === 0x0d || cp === 0x0a || LINE_SEPARATOR.test(char)) return 'linebreak';
   if (cp === 0x09 || SPACE_SEPARATOR.test(char)) return 'whitespace';
+  // Blanks are letters or symbols, so this must be checked before printable.
+  if (BLANK.test(char)) return 'whitespace';
   // Marks are a subset of the printable set, so this must be checked first.
   if (COMBINING_MARK.test(char)) return 'mark';
   if (PRINTABLE.test(char)) return 'printable';
@@ -308,6 +319,23 @@ const FLAG_OR_TAG =
   /(\u{1f3f4}[\u{e0030}-\u{e0039}\u{e0061}-\u{e007a}]{3,6}\u{e007f})|[\u{e0000}-\u{e007f}]/gu;
 const TAG = /^[\u{e0020}-\u{e007f}]$/u;
 
+// What a blank character becomes. Some take up space, others have no width.
+// They stay where they belong: in Braille, Old Korean syllables and music.
+function cleanBlank(char, prev = '', next = '', hasBraille) {
+  switch (char) {
+    case '\u2800':
+      return hasBraille ? char : SPACE;
+    case '\u115f': // stands in for a missing leading consonant
+      return /^[\u1161-\u11a7\ud7b0-\ud7c6]$/.test(next) ? char : '';
+    case '\u1160': // stands in for a missing vowel
+      return /^[\u1100-\u115e\ua960-\ua97c]$/.test(prev) ? char : '';
+    case '\u{1d159}':
+      return /^\p{M}$/u.test(next) ? char : '';
+    default:
+      return SPACE;
+  }
+}
+
 function isMeaningfulJoiner(prev = '', next = '') {
   return JOINING_SCRIPT.test(prev) || (EMOJI_PART.test(prev) && PICTOGRAPH.test(next));
 }
@@ -322,9 +350,11 @@ function isMeaningfulJoiner(prev = '', next = '') {
  */
 export function cleanText(str) {
   const chars = [...str.replace(FLAG_OR_TAG, (_, flag) => flag ?? '')];
+  const hasBraille = /[\u2801-\u28ff]/.test(str);
   return chars
     .map((char, i) => {
       if (SPACE_SEPARATOR.test(char)) return SPACE;
+      if (BLANK.test(char)) return cleanBlank(char, chars[i - 1], chars[i + 1], hasBraille);
       if (UNUSUAL_BREAK.test(char)) return LF;
       if (char === TAB || char === LF || char === CR) return char;
       if (JOINER.test(char)) return isMeaningfulJoiner(chars[i - 1], chars[i + 1]) ? char : '';

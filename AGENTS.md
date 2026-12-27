@@ -69,12 +69,14 @@ Text is processed by Unicode code point, not by UTF-16 unit or grapheme. An emoj
 | Category | Matches |
 | --- | --- |
 | `linebreak` | CR, LF, `Zl`, `Zp` |
-| `whitespace` | Tab, `Zs` (space, no-break space, thin space, ...) |
+| `whitespace` | Tab, `Zs` (space, no-break space, thin space, ...), and letters and symbols that draw nothing (`BLANK`: Hangul fillers, U+2800, U+1D159) |
 | `mark` | `Mn`, `Me` |
 | `printable` | `L`, `M`, `N`, `P`, `S` |
 | `format` | `Cf` (zero-width characters, BOM, bidi marks, ...) |
 | `control` | `Cc` |
 | `other` | Everything else |
+
+`whitespace` must stay before `printable`, because `BLANK` characters are `L` or `S`. A test checks that nothing Unicode calls default-ignorable is ever `printable`.
 
 `mark` must stay before `printable`, because `Mn` and `Me` are part of `M`. Spacing marks (`Mc`) are deliberately printable.
 
@@ -109,9 +111,9 @@ In the page itself only LF occurs, because a browser's textarea turns pasted CR 
 
 `cleanText()` must never damage visible text.
 
-- **Removed:** format and control characters, and tag characters outside regional flags.
-- **Replaced:** unusual spaces become an ordinary space; vertical tab, form feed, U+0085, U+2028 and U+2029 become a line feed.
-- **Kept:** tabs, CR, LF, combining marks and variation selectors, visible Arabic number signs, and zero-width joiners inside emoji or in scripts that need them for spelling (Arabic, Devanagari and others). Unassigned and private-use characters are kept too, because their meaning is unknown.
+- **Removed:** format and control characters, blank characters without width, and tag characters outside regional flags.
+- **Replaced:** unusual spaces, and blank characters that take up space (U+2800, U+3164, U+FFA0), become an ordinary space; vertical tab, form feed, U+0085, U+2028 and U+2029 become a line feed.
+- **Kept:** tabs, CR, LF, combining marks and variation selectors, visible Arabic number signs, and zero-width joiners inside emoji or in scripts that need them for spelling (Arabic, Devanagari and others). Blank characters stay inside Braille, Old Korean syllables and musical notation. Unassigned and private-use characters are kept too, because their meaning is unknown.
 
 So a text can still have hidden characters after cleaning, for example combining marks.
 
