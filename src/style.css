@@ -107,6 +107,23 @@ h2 {
   margin: 2.5rem 0 0.75rem;
 }
 
+/* Collapsible section: the heading sits on one line with the native marker. */
+.collapse {
+  margin: 2.5rem 0 0.75rem;
+}
+
+.collapse + .collapse {
+  margin-top: 0.75rem;
+}
+
+.collapse summary {
+  cursor: pointer;
+}
+
+.collapse h2 {
+  display: inline;
+}
+
 .lede {
   color: var(--muted);
   margin: 0 0 2rem;

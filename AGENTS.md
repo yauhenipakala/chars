@@ -37,7 +37,7 @@ Run `npm test` and `npm run build` before committing code changes. There is no l
 
 | Path | Role |
 | --- | --- |
-| `src/index.html` | Page markup, legend, links, privacy note |
+| `src/index.html` | Page markup and legend, plus the links and privacy note, both collapsed by default with `<details>` |
 | `src/style.css` | All styles; colors are CSS variables with light and dark values. Up to 640px wide, the page drops the card design and uses the full width |
 | `src/js/viewChars.js` | Pure logic: classify characters, build tokens, count. No DOM access |
 | `src/js/render.js` | Turns tokens into DOM nodes |
