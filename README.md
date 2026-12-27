@@ -1,4 +1,4 @@
-# Find hidden characters
+# Is something hidden in your text?
 
 A pure-JavaScript, browser-only tool that reveals invisible / non-printable
 Unicode characters hidden in a string — non-breaking spaces, zero-width spaces,
