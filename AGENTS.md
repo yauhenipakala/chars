@@ -58,7 +58,7 @@ The page answers one question: is anything hidden in this text? After the input 
 - The input is the most prominent element: accent-colored frame, larger text. The result under it has a small label ("What's really in your text:") and a thin gray border, so that it is not mistaken for a second input.
 - The input starts at 5 lines, grows with its content up to about a third of the screen height, then scrolls.
 - The findings list has one row per kind of character, in order of first appearance: badge, readable name, code point (unless the badge shows it) and count. It shows at most 8 kinds and says how many are left.
-- **Copy clean text** puts a cleaned copy on the clipboard and leaves the input unchanged. It is shown only when cleaning would change the text.
+- **Copy clean text** puts a cleaned copy on the clipboard and leaves the input unchanged. It is shown only when cleaning would change the text. It is the only filled button on the page.
 - Clear empties the input and focuses it. It is not shown when the input is empty.
 
 ### Characters

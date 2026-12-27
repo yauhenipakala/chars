@@ -12,6 +12,9 @@
   --text: #0f172a;
   --muted: #5b6b82;
   --link: #2563eb;
+  --button-bg: #2563eb;
+  --button-bg-hover: #1d4ed8;
+  --button-fg: #ffffff;
   --field-bg: #ffffff;
   --field-border: #2563eb;
   --field-glow: rgba(37, 99, 235, 0.12);
@@ -46,6 +49,9 @@
     --text: #e5e7eb;
     --muted: #94a3b8;
     --link: #7dd3fc;
+    --button-bg: #7dd3fc;
+    --button-bg-hover: #bae6fd;
+    --button-fg: #0f172a;
     --field-bg: #0b1120;
     --field-border: #7dd3fc;
     --field-glow: rgba(125, 211, 252, 0.14);
@@ -162,6 +168,31 @@ h2 {
 
 .text-button:hover {
   text-decoration: underline;
+}
+
+/* The main action once there is a result. */
+.primary-button {
+  flex: none;
+  /* Keeps its size when the label changes to "Copied". */
+  min-width: 9rem;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--button-bg);
+  color: var(--button-fg);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button:hover {
+  background-color: var(--button-bg-hover);
+}
+
+.primary-button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
 }
 
 /* The main element of the page, and the only one with an accent-colored frame. */
