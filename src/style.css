@@ -350,12 +350,18 @@ textarea:focus {
   position: relative;
 }
 
+/* Lines may break around a badge like U+200B, but not inside it. Safari does not
+   break between inline elements with nowrap, so badges are inline blocks.
+   Letters must stay inline, or Hebrew and Arabic words would be reversed. */
+.char:not(.printable, .plain) {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 .char .glyph {
   padding: 0.05em 0.28em;
   margin: 0 1px;
   border-radius: 4px;
-  /* Lines may break between characters, but not inside a badge like U+200B. */
-  white-space: nowrap;
 }
 
 .char.printable .glyph {
@@ -433,6 +439,11 @@ textarea:focus {
 
 .char:hover .tooltip {
   display: flex;
+}
+
+/* A badge is as tall as its line, which already leaves a gap. */
+.char:not(.printable, .plain) .tooltip {
+  bottom: 100%;
 }
 
 .tooltip-name {

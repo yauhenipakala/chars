@@ -94,7 +94,7 @@ Text is processed by Unicode code point, not by UTF-16 unit or grapheme. An emoj
 
 Tooltips show the name (if any), `U+XXXX`, the decimal code point and the category. Names come from the `NAMES` map, with a fallback for each category. A tooltip is centered on its character and moved sideways when it would be cut off at the edge of the screen.
 
-Long output wraps between characters, never inside a badge such as `U+200B`.
+Long output wraps between characters, never inside a badge such as `U+200B`. Badges are inline blocks for this, because Safari does not break lines between inline elements with `white-space: nowrap`. Letters stay inline, so that right-to-left words keep their order. Check layout changes in Safari as well as Chrome.
 
 ### Line breaks
 
