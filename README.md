@@ -22,7 +22,7 @@ Inspired by [BurninLeo/see-non-printable-characters](https://github.com/BurninLe
   requests. Text you paste is analyzed in your browser and is never uploaded,
   transmitted, logged, or stored; no cookies, analytics, or third-party scripts.
 - **Works offline** — once the page has loaded it needs no connection, and the
-  built app is just static HTML, CSS, and JS you can host anywhere or run from disk.
+  built app is just static HTML, CSS, and JS you can host anywhere.
 
 ## How it works
 
